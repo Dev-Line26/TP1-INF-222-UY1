@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ArticleSpace</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #333;
+    }
+
+    /* HEADER */
+    header {
+      background: white;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      color: #1a73e8;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .btn-new {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-new:hover { background: #1558b0; }
+
+    /* MAIN */
+    main {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+
+    /* FILTRES */
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .filters input, .filters select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: white;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .filters input:focus, .filters select:focus {
+      border-color: #1a73e8;
+    }
+
+    /* COMPTEUR */
+    .count {
+      text-align: right;
+      color: #888;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    /* LISTE ARTICLES */
+    .articles-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .article-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .article-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+
+    .article-card h2 {
+      font-size: 1.1rem;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .article-card p {
+      color: #555;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .article-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: #999;
+    }
+
+    .article-actions { display: flex; gap: 8px; }
+
+    .btn-edit {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffc107;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .btn-delete {
+      background: #fde8e8;
+      color: #c0392b;
+      border: 1px solid #f5c6cb;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .empty {
+      text-align: center;
+      color: #aaa;
+      font-size: 1rem;
+      margin-top: 60px;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal h2 {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+      color: #1a1a1a;
+    }
+
+    .modal input, .modal textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+      font-family: inherit;
+      transition: border 0.2s;
+    }
+
+    .modal input:focus, .modal textarea:focus { border-color: #1a73e8; }
+    .modal textarea { height: 120px; resize: vertical; }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .btn-cancel {
+      background: #f0f2f5;
+      color: #555;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .btn-save {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .btn-save:hover { background: #1558b0; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #323232;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #2e7d32; }
+    .toast.error   { background: #c62828; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ArticleSpace</h1>
+    <button class="btn-new" onclick="openModal()">+ Nouvel Article</button>
+  </header>
+
+  <main>
+    <div class="filters">
+      <input type="text" id="search" placeholder="Rechercher..." oninput="filterArticles()" />
+      <select id="categorieFilter" onchange="filterArticles()">
+        <option value="">Toutes les catégories</option>
+      </select>
+    </div>
+
+    <div class="count" id="count">0 article(s) trouvé(s)</div>
+    <div class="articles-list" id="articlesList"></div>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">Nouvel Article</h2>
+      <input type="hidden" id="articleId" />
+      <input type="text" id="inputTitre" placeholder="Titre *" />
+      <input type="text" id="inputAuteur" placeholder="Auteur *" />
+      <input type="text" id="inputCategorie" placeholder="Catégorie (optionnel)" />
+      <textarea id="inputContenu" placeholder="Contenu *"></textarea>
+      <div class="modal-buttons">
+        <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+        <button class="btn-save" onclick="saveArticle()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = 'http://localhost:3000/api/articles';
+    let allArticles = [];
+
+    // Charger les articles
+    async function loadArticles() {
+      try {
+        const res = await fetch(API);
+        allArticles = await res.json();
+        updateCategories();
+        filterArticles();
+      } catch (e) {
+        showToast('Impossible de contacter le serveur', 'error');
+      }
+    }
+
+    // Mettre à jour le filtre catégories
+    function updateCategories() {
+      const select = document.getElementById('categorieFilter');
+      const cats = [...new Set(allArticles.map(a => a.categorie).filter(Boolean))];
+      select.innerHTML = '<option value="">Toutes les catégories</option>';
+      cats.forEach(c => {
+        select.innerHTML += `<option value="${c}">${c}</option>`;
+      });
+    }
+
+    // Filtrer les articles
+    function filterArticles() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const cat = document.getElementById('categorieFilter').value;
+
+      const filtered = allArticles.filter(a => {
+        const matchQ = !q || a.titre.toLowerCase().includes(q) || a.contenu.toLowerCase().includes(q);
+        const matchCat = !cat || a.categorie === cat;
+        return matchQ && matchCat;
+      });
+
+      renderArticles(filtered);
+    }
+
+    // Afficher les articles
+    function renderArticles(articles) {
+      const list = document.getElementById('articlesList');
+      document.getElementById('count').textContent = `${articles.length} article(s) trouvé(s)`;
+
+      if (articles.length === 0) {
+        list.innerHTML = '<p class="empty">Aucun article trouvé.</p>';
+        return;
+      }
+
+      list.innerHTML = articles.map(a => `
+        <div class="article-card">
+          <h2>${a.titre}</h2>
+          <p>${a.contenu.length > 150 ? a.contenu.substring(0, 150) + '...' : a.contenu}</p>
+          <div class="article-meta">
+            <span>✍️ ${a.auteur} &nbsp;|&nbsp; 📅 ${new Date(a.date).toLocaleDateString('fr-FR')}</span>
+            <div class="article-actions">
+              <button class="btn-edit" onclick='editArticle(${JSON.stringify(a)})'>Modifier</button>
+              <button class="btn-delete" onclick="deleteArticle('${a.id}')">Supprimer</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Ouvrir modal (nouveau)
+    function openModal() {
+      document.getElementById('modalTitle').textContent = 'Nouvel Article';
+      document.getElementById('articleId').value = '';
+      document.getElementById('inputTitre').value = '';
+      document.getElementById('inputAuteur').value = '';
+      document.getElementById('inputCategorie').value = '';
+      document.getElementById('inputContenu').value = '';
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    // Ouvrir modal (modifier)
+    function editArticle(a) {
+      document.getElementById('modalTitle').textContent = 'Modifier l\'article';
+      document.getElementById('articleId').value = a.id;
+      document.getElementById('inputTitre').value = a.titre;
+      document.getElementById('inputAuteur').value = a.auteur;
+      document.getElementById('inputCategorie').value = a.categorie || '';
+      document.getElementById('inputContenu').value = a.contenu;
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    // Enregistrer (créer ou modifier)
+    async function saveArticle() {
+      const id = document.getElementById('articleId').value;
+      const titre = document.getElementById('inputTitre').value.trim();
+      const auteur = document.getElementById('inputAuteur').value.trim();
+      const contenu = document.getElementById('inputContenu').value.trim();
+      const categorie = document.getElementById('inputCategorie').value.trim();
+
+      if (!titre || !auteur || !contenu) {
+        showToast('Titre, auteur et contenu sont requis', 'error');
+        return;
+      }
+
+      const body = { titre, auteur, contenu, categorie };
+      const url = id ? `${API}/${id}` : API;
+      const method = id ? 'PUT' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+          closeModal();
+          showToast(id ? 'Article modifié ✅' : 'Article créé ✅', 'success');
+          loadArticles();
+        } else {
+          showToast('Erreur lors de l\'enregistrement', 'error');
+        }
+      } catch (e) {
+        showToast('Impossible de contacter le serveur', 'error');
+      }
+    }
+
+    // Supprimer
+    async function deleteArticle(id) {
+      if (!confirm('Supprimer cet article ?')) return;
+      try {
+        const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          showToast('Article supprimé', 'success');
+          loadArticles();
+        }
+      } catch (e) {
+        showToast('Erreur lors de la suppression', 'error');
+      }
+    }
+
+    // Toast
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast ${type} show`;
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // Fermer modal en cliquant dehors
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    loadArticles();
+  </script>
+</body>
+</html>

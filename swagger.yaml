@@ -1,0 +1,172 @@
+openapi: 3.0.0
+info:
+  title: Eve Blog API - Taf 1
+  version: 1.0.0
+  description: Un blog API développée avec Express pour le compte de l'UE INF 222
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+
+paths:
+  /api/articles:
+    post:
+      summary: Create a new article
+      tags: [Articles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titre, contenu, auteur]
+              properties:
+                titre:
+                  type: string
+                  example: Mon premier article
+                contenu:
+                  type: string
+                  example: Contenu de l'article
+                auteur:
+                  type: string
+                  example: Jean Dupont
+      responses:
+        '201':
+          description: Article créé avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '400':
+          description: Champs manquants
+
+    get:
+      summary: Get all articles (or filtered)
+      tags: [Articles]
+      parameters:
+        - in: query
+          name: auteur
+          schema:
+            type: string
+          description: Filtrer par auteur
+        - in: query
+          name: date
+          schema:
+            type: string
+          description: "Filtrer par date (ex: 2024-01)"
+      responses:
+        '200':
+          description: Liste des articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+
+  /api/articles/search:
+    get:
+      summary: Search for articles by title or content
+      tags: [Articles]
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+          description: Mot clé à rechercher
+      responses:
+        '200':
+          description: Résultats de la recherche
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+        '400':
+          description: Paramètre q requis
+
+  /api/articles/{id}:
+    get:
+      summary: Get a single article by ID
+      tags: [Articles]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Article trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        '404':
+          description: Article non trouvé
+
+    put:
+      summary: Update an article by ID
+      tags: [Articles]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titre:
+                  type: string
+                contenu:
+                  type: string
+                auteur:
+                  type: string
+      responses:
+        '200':
+          description: Article mis à jour
+        '404':
+          description: Article non trouvé
+
+    delete:
+      summary: Delete an article by ID
+      tags: [Articles]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Article supprimé
+        '404':
+          description: Article non trouvé
+
+components:
+  schemas:
+    Article:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 550e8400-e29b-41d4-a716-446655440000
+        titre:
+          type: string
+          example: Mon article
+        contenu:
+          type: string
+          example: Contenu de l'article
+        auteur:
+          type: string
+          example: Jean Dupont
+        date:
+          type: string
+          example: 2024-01-15T10:30:00.000Z
